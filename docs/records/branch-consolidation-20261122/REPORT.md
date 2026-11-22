@@ -1,6 +1,6 @@
 # 分支归并记录 · 2026-11-22
 
-**38 个归档标签已在 GitHub 核实。38/38 段已合入 integration/20261122，逐段离线检查全部通过。main 未变，未删除分支或代码。**
+**38 个归档标签已在 GitHub 核实。38/38 段已经快进并推送到 main。已删除 38 个本地分支；22 个脚本未找到引用，超过 20 个的确认门槛，尚未删除任何代码。**
 
 起点：本地与远端 main 同为 `dd9ba4c9ebae59db68055da5e8ad566b87d6eb16`。两份磁盘记录先以 `de8d882` 提交到原工作分支。
 
@@ -186,4 +186,144 @@
 
 **集成完成：38/38 段。** 第 38 段离线检查退出 0，末行 `status=PASS scope=platform-offline`。只更新集成分支；本地 main 仍为 `dd9ba4c9ebae59db68055da5e8ad566b87d6eb16`，本段未推送。
 
-**删除和清理：** 本地、远端分支删除清单均为空，未执行删除命令。4 个仅远端存在的分支均保留。未进入代码引用盘点，清理候选数量未知；未删除代码。
+**第 38 段结束时**尚未删除分支或代码。以下为随后执行的主线收尾。
+
+## 主线收尾：main 已同步，脚本删除待确认
+
+**快进与推送。** 当前主工作区开始时无未提交改动，main 是集成分支的祖先。逐个比对 GitHub 与本地的 38 个 archive 标签，名称和对象一致。执行 `git checkout main`、`git merge --ff-only integration/20261122` 后，`bash scripts/check-platform-offline.sh` 退出 0，末行为 `status=PASS scope=platform-offline`。`git push origin main` 成功；随后用 `git ls-remote --heads origin main` 核实两端均为 `9d9e1e574ffedd247888e6831e0a81fb1d83aa6b`（原为 `dd9ba4c`）。
+
+**本地分支。** 删除前按名称列清单，逐一确认 tip 已合入 main、有对应远端归档、相关工作区无改动，使用 `git branch -d`。integration 按同 tip 例外删除。三个干净的关联工作区（batch-union、provider-first、query-parallelism）只解除分支检出，仍停在各自原提交，目录和文件保留。实际删除清单如下：
+
+- `analysis/paused-single-pass`
+- `analysis/paused-union-reference`
+- `analysis/segment-sampling-error-20261119`
+- `analysis/seven-query-cost-model-20261119`
+- `analysis/seven-query-granularity-20261119`
+- `analysis/seven-reader-cost-20261119`
+- `docs/seven-peak-brief`
+- `docs/seven-peak-method-20261119`
+- `fix/provider-slot-lifetime`
+- `fix/provider-slot-test-constructors`
+- `integration/20261122`
+- `study/archive-five-run-memory-layer`
+- `study/archive-rootfs-final`
+- `study/batch-union-cost`
+- `study/fast-export-pause-20261119`
+- `study/first-frame-opt-20261121`
+- `study/fixed-snapshot-device-identity`
+- `study/grpo-per-action-20261121`
+- `study/immediate-pause-all-layers-20261119`
+- `study/margin-sensitivity-20261121`
+- `study/page-count-divergence-20261121`
+- `study/paused-four-source-timing-20261119`
+- `study/paused-host-cache-20261119`
+- `study/paused-native-collector-20261119`
+- `study/paused-vm-config-drives-20261119`
+- `study/provider-first-frame`
+- `study/provider-live-three`
+- `study/repaired-five-speed`
+- `study/restore-export-ready-20261119`
+- `study/rootfs-rebuild-audit`
+- `study/seven-paused-export`
+- `study/seven-paused-serial`
+- `study/seven-process-five`
+- `study/seven-process-round`
+- `study/seven-query-parallelism`
+- `study/seven-real-process`
+- `study/uint64-live-union`
+- `study/volume-retention-034046`
+
+**保留 2 个本地分支：** `main` 是主线；`study/working-set-variance-20261121`（`f91d3a5`）在 `/home/yyxie/asb-seven-process` 仍有未跟踪的 `runtime`，不满足干净条件，分支、工作区和文件均未动。
+
+**远端删除清单为空，未执行删除命令。** 用 `git ls-remote --heads origin` 复核，除 main 外的四支在删除前均无本地同名分支，全部保留，不因某个 tip 已被 main 包含而删除。最终 5 个远端分支：
+
+|名称|tip|
+|---|---|
+|main|9d9e1e5|
+|analysis/seven-sandbox-sampling|f97cb1d|
+|codex/trenv-task-cgroup|b833866|
+|feat/agentenv-five-workloads|d0987e6|
+|feature/trenvx-file-physical-memory|7cb9923|
+
+本地与远端均为 **39 个标签**（38 个 archive 加 handoff），本轮未改动标签。
+
+### 代码清理：22 个候选，暂停等待确认
+
+盘点 main 跟踪的 659 个 `scripts/**/*.py` 与 `*.sh` 脚本（含顶层）。按文件名及模块名查其他脚本的 import/调用、configs、tests、docs；离线检查入口单列。排除自引用，另查仓库其他受版本控制的文本，以及本地所有引用可达的已提交 Markdown/reStructuredText 文档（包含旧报告）。表中记录每类首个命中：[逐文件引用清单](script-reference-audit.tsv)。对最后候选再做不分词的全文子串复查。清单是本次审计证据，不是脚本调用关系。
+
+指定范围内零命中 23 个，其中 `scripts/08-pack-migration.sh` 被已提交的 `MIGRATION.md` 引用，必须保留；其余 22 个列在下面。这里的“候选”只表示未检出引用，不排除手工调用、外部使用或动态拼接名称。**超过 20 个，未执行任何脚本删除。**
+
+- `scripts/28-smoke-vm-pfn.sh`
+- `scripts/34-check-online-upper.sh`
+- `scripts/analyze-grpo-boundary-meminfo.sh`
+- `scripts/analyze_c4_cleanup.py`
+- `scripts/analyze_experiment_closure.py`
+- `scripts/audit_light_cache_identity.py`
+- `scripts/audit_live_child_tail.py`
+- `scripts/audit_schedule_cache_exclusions.py`
+- `scripts/inspect_agentenv_storage.py`
+- `scripts/plot_eight_task_schedules.py`
+- `scripts/probe_guest_damon.py`
+- `scripts/rebuild_agentenv_source.py`
+- `scripts/replay_experiment_memory_scope.py`
+- `scripts/report_rollout_cache_gaps.py`
+- `scripts/report_trenvx_fixed_identity.py`
+- `scripts/report_vmm_child_cgroup.py`
+- `scripts/resume_trenvx_persistent_smoke.py`
+- `scripts/run_eight_task_repeats.py`
+- `scripts/run_vmm_child_cgroup.py`
+- `scripts/smoke_trenvx_ch_capture.py`
+- `scripts/validate_host_existing_cache.py`
+- `scripts/validate_host_page_charge.py`
+
+**离线检查口径：** 上述快进后检查已通过，之后没有改动代码。清理专用的删除前／删除后两次检查均未启动：本轮停在候选确认，尚无删除动作或删后版本。
+
+## 修正后的代码清理审计
+
+**上轮 22 个候选中，8 个被实验报告实际使用，应保留；14 个无外部语义引用，其中 5 个按保留规则排除。剩余 9 个超过 5 个的门槛，本轮不删脚本。**
+
+逐一检索上一轮 22 个脚本的完整文件名和不带扩展名的模块名。覆盖工作区其他脚本（import、调用）、configs/、tests/、docs/ 和未被 Git 跟踪的 results/ 下的 Markdown/reStructuredText 报告；另核对 `scripts/check-platform-offline.sh` 的模块列表。逐行区分实际调用、报告里的复现命令或用途说明，与只列文件名的记录。本次新增的有效命中均来自 results/ 报告；其他脚本、配置、测试及离线检查列表均未发现对这 22 项的有效引用。
+
+下表脚本名均相对于 `scripts/`。噪音列的 **S** 指 `results/django-monitor-stop-diagnosis-20261113T053752Z/source-files-before.json`（冒号后为行号）。此外，所有 22 项都列在本报告上一节及同目录 `script-reference-audit.tsv` 中；这两份审计清单均不证明脚本被使用。
+
+### 有语义引用：8 个，全部保留
+
+|脚本|实际引用：报告路径、行号与性质|排除的其他命中|
+|---|---|---|
+|`analyze-grpo-boundary-meminfo.sh`|`results/grpo-meminfo-breakdown-20261102/REPORT.md`:80（复现命令）|S:253|
+|`analyze_c4_cleanup.py`|`results/c4-delete-offline-20261105/REPORT.md`:53（复现命令）|S:278|
+|`audit_light_cache_identity.py`|`results/light-cache-identity-audit-20261117/REPORT.md`:72,75（复现命令）|—|
+|`audit_schedule_cache_exclusions.py`|`results/schedule-mincore-exclusions-offline-20261107/REPORT.md`:100（复现命令）|S:423|
+|`plot_eight_task_schedules.py`|`results/eight-task-schedule-plots-20261110/REPORT.md`:45（复现命令）|自引用：`scripts/plot_eight_task_schedules.py`:198；S:1268|
+|`replay_experiment_memory_scope.py`|`results/experiment-memory-scope-20261110/REPORT.md`:57,70（执行或用途说明）|S:1498|
+|`report_rollout_cache_gaps.py`|`results/rollout-cache-gap-analysis-20261117/REPORT.md`:67,70（复现命令）；`results/cache-unified-rounds-offline-20261117/REPORT.md`:22（执行或用途说明）|—|
+|`validate_host_page_charge.py`|`results/host-page-charge-20261117T052018Z/REPORT.md`:50（执行或用途说明）|—|
+
+### 无外部语义引用：14 个
+
+|脚本|类别与用途|排除的其他命中|建议|
+|---|---|---|---|
+|`28-smoke-vm-pfn.sh`|编号操作脚本|S:128|按规则保留|
+|`34-check-online-upper.sh`|编号操作脚本|S:158|按规则保留|
+|`analyze_experiment_closure.py`|一次性分析：已存内存记账异常|S:298|候选，不删|
+|`audit_live_child_tail.py`|一次性分析：采集尾部缺口|—|候选，不删|
+|`inspect_agentenv_storage.py`|其他：沙箱存储身份检查|S:1153|候选，不删|
+|`probe_guest_damon.py`|其他：虚拟机 DAMON 探针|自引用：`scripts/probe_guest_damon.py`:34；S:1383|候选，不删|
+|`rebuild_agentenv_source.py`|其他：重建实验源服务|S:1463|候选，不删|
+|`report_trenvx_fixed_identity.py`|TrEnv-X 相关|S:1973|按规则保留|
+|`report_vmm_child_cgroup.py`|一次性分析：重放 VMM 分组计数|S:2018|候选，不删|
+|`resume_trenvx_persistent_smoke.py`|TrEnv-X 相关|S:2033|按规则保留|
+|`run_eight_task_repeats.py`|其他：多任务重复运行入口|自引用：`scripts/run_eight_task_repeats.py`:74；S:2298|候选，不删|
+|`run_vmm_child_cgroup.py`|其他：Prettier 分组测量入口|S:2663|候选，不删|
+|`smoke_trenvx_ch_capture.py`|TrEnv-X 相关|自引用：`scripts/smoke_trenvx_ch_capture.py`:78,82；S:2698|按规则保留|
+|`validate_host_existing_cache.py`|其他：宿主缓存校验|S:2928|候选，不删|
+
+**删除建议：** 表中 9 个“候选，不删”是按本次引用口径筛出的清单，不等于可安全移除的证明。若缩小清理范围，优先逐条确认 3 个一次性离线分析脚本；其余 6 个仍有手工运行、服务重建或诊断用途，建议先保留。
+
+**离线检查：** 本轮删除前基线 `bash scripts/check-platform-offline.sh` 退出 0，末行 `status=PASS scope=platform-offline`。删除数为 0；删后检查未运行。
+
+### 最终决定：关闭清理项，改为编目
+
+**9 个候选全部保留，未删除任何脚本。** `analyze_experiment_closure.py`、`audit_live_child_tail.py`、`report_vmm_child_cgroup.py` 是三个一次性分析脚本，也是相应历史数字的唯一复现线索；其余 6 个是运行、重建或诊断入口。即便全删，脚本数也只从 659 降到 650，减少约 1.37%（9 ÷ 659），不足 1.5%，不值得为此失去复现路径。
+
+后续查找脚本使用[脚本索引](../../SCRIPTS.md)：659 个脚本按用途分类，9 个保留项单列。上文的候选清单与原始 TSV 保留为决策依据，不再是待删清单。删除前离线检查已通过；本轮没有删除动作，不产生删后检查。
